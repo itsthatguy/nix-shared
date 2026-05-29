@@ -21,7 +21,7 @@ jobs:
             accept-flake-config = true
 
       - name: Check flake
-        run: nix flake check --all-systems
+        run: scripts/check-flake.sh
 
   # Integration test - runs on both OSes to catch platform-specific issues.
   # The default test enables all modules (chrome-devtools, claude-git, chunkhound, grepika).
@@ -49,4 +49,4 @@ jobs:
         run: nix profile install nixpkgs#devenv
 
       - name: Run integration test
-        run: cd tests/default && devenv test
+        run: scripts/test-integration.sh
