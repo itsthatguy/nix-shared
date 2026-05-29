@@ -1,12 +1,19 @@
 {
   "enabledPlugins": {
-    "grepika@agentika-marketplace": true
+    "grepika@agentika-marketplace": true,
+    "claude-git@nix-shared": true
   },
   "extraKnownMarketplaces": {
     "agentika-marketplace": {
       "source": {
         "source": "github",
         "repo": "agentika-labs/agentika-plugin-marketplace"
+      }
+    },
+    "nix-shared": {
+      "source": {
+        "source": "github",
+        "repo": "itsthatguy/nix-shared"
       }
     }
   }
