@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.1.2 (2026-05-29)
+
+### Features
+- convert to Claude Code marketplace plugin
+- add test and clean targets matching CI
+
+### Fixes
+- remove global shell setting breaking devenv commands
+
+### Refactoring
+- extract scripts and simplify test structure
+- restructure skills as Claude Code plugin
+
+
 ## v2.1.1 (2026-05-14)
 
 ### Features
