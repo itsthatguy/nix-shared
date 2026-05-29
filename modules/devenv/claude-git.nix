@@ -13,11 +13,11 @@
 #     nix-shared.claude-git.enable = true;
 #   }
 #
-# Provides:
-#   - ccommit: Claude-assisted git commit (generates conventional commit message)
-#   - cpr: Claude-assisted PR creation (choose between full or simple)
-#   - cpr-full: Full PR generation
-#   - cpr-simple: Simple PR generation
+# Provides devenv scripts:
+#   - nix-shared-commit: Claude-assisted git commit (generates conventional commit message)
+#   - nix-shared-pr: Claude-assisted PR creation (choose between full or simple)
+#   - nix-shared-pr-full: Full PR generation
+#   - nix-shared-pr-simple: Simple PR generation
 #
 # Dependencies:
 #   - claude: Must be in PATH (install via home-manager, brew, npm, etc.)
@@ -35,7 +35,7 @@ let
 
   rawOutput = "You are a raw text generator. Output ONLY the content specified by the skill template. Do not add any text before or after. No introductions, no summaries, no questions, no commentary.";
 
-  ccommit = pkgs.writeShellScriptBin "ccommit" ''
+  nix-shared-commit = pkgs.writeShellScriptBin "nix-shared-commit" ''
     set -euo pipefail
 
     if ! command -v claude &> /dev/null; then
@@ -68,7 +68,7 @@ let
     fi
   '';
 
-  cpr-full = pkgs.writeShellScriptBin "cpr-full" ''
+  nix-shared-pr-full = pkgs.writeShellScriptBin "nix-shared-pr-full" ''
     set -euo pipefail
 
     if ! command -v claude &> /dev/null; then
@@ -85,7 +85,7 @@ let
     ${create-pr-from-file}/bin/create-pr-from-file "$tmpfile"
   '';
 
-  cpr-simple = pkgs.writeShellScriptBin "cpr-simple" ''
+  nix-shared-pr-simple = pkgs.writeShellScriptBin "nix-shared-pr-simple" ''
     set -euo pipefail
 
     if ! command -v claude &> /dev/null; then
@@ -102,15 +102,15 @@ let
     ${create-pr-from-file}/bin/create-pr-from-file "$tmpfile"
   '';
 
-  cpr = pkgs.writeShellScriptBin "cpr" ''
+  nix-shared-pr = pkgs.writeShellScriptBin "nix-shared-pr" ''
     set -euo pipefail
     choice=$(${pkgs.gum}/bin/gum choose "simple-pr" "full-pr")
     case "$choice" in
       full-pr)
-        ${cpr-full}/bin/cpr-full "$@"
+        ${nix-shared-pr-full}/bin/nix-shared-pr-full "$@"
         ;;
       simple-pr)
-        ${cpr-simple}/bin/cpr-simple "$@"
+        ${nix-shared-pr-simple}/bin/nix-shared-pr-simple "$@"
         ;;
     esac
   '';
@@ -132,10 +132,10 @@ in
     packages = [
       pkgs.gh
       pkgs.gum
-      ccommit
-      cpr
-      cpr-full
-      cpr-simple
+      nix-shared-commit
+      nix-shared-pr
+      nix-shared-pr-full
+      nix-shared-pr-simple
     ];
 
     nix-shared.plugins.setupScripts = [
@@ -159,8 +159,8 @@ in
       mkdir -p "$DEVENV_STATE/nix-shared/just"
       cp -f "${justfileSrc}" "${justfileDest}"
 
-      # Alias for ccommit
-      alias ccm=ccommit
+      # Alias for nix-shared-commit
+      alias ccm=nix-shared-commit
     '';
   };
 }

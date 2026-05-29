@@ -5,19 +5,19 @@
 # Claude-assisted git commit
 [group('Git')]
 commit *ARGS:
-    ccommit {{ARGS}}
+    nix-shared-commit {{ARGS}}
 
 # Claude-assisted PR creation (interactive choice: simple or full)
 [group('Git')]
 pr *ARGS:
-    cpr {{ARGS}}
+    nix-shared-pr {{ARGS}}
 
 # Simple PR generation
 [group('Git')]
 simple-pr *ARGS:
-    cpr-simple {{ARGS}}
+    nix-shared-pr-simple {{ARGS}}
 
 # Full PR generation
 [group('Git')]
 full-pr *ARGS:
-    cpr-full {{ARGS}}
+    nix-shared-pr-full {{ARGS}}
