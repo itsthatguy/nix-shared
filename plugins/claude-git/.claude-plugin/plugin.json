@@ -1,0 +1,9 @@
+{
+  "name": "claude-git",
+  "description": "Git workflow skills: commit message generation, PR creation",
+  "version": "1.0.0",
+  "author": {
+    "name": "Kevin Altman"
+  },
+  "repository": "https://github.com/itsthatguy/nix-shared"
+}
