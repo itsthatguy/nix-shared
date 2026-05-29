@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.3 (2026-05-29)
+
+### Refactoring
+- rename CLI commands with nix-shared prefix
+
+
 ## v2.1.2 (2026-05-29)
 
 ### Features
