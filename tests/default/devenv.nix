@@ -9,6 +9,10 @@ let
   stubs = import ../lib/stubs.nix { inherit pkgs; };
 in
 {
+  imports = [
+    ../claude-git/test.nix
+  ];
+
   # Test bundled module import - all modules available via single import
   nix-shared.chrome-devtools.enable = true;
   nix-shared.claude-git.enable = true;

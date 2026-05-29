@@ -16,7 +16,7 @@ test:
     header() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
 
     header "Running tests on $(uname -s) $(uname -m)"
-    nix flake check --all-systems
+    scripts/check-flake.sh
 
     header "Running devenv integration test"
-    cd tests/default && devenv test
+    scripts/test-integration.sh
