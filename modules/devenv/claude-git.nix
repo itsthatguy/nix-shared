@@ -116,9 +116,9 @@ let
   '';
   # Paths for template copying
   templateDir = "${../..}/templates";
+  pluginSrc = "${templateDir}/claude/skills/nix-shared";
   justfileSrc = "${templateDir}/just/claude-git.just";
   justfileDest = "$DEVENV_STATE/nix-shared/just/claude-git.just";
-  skillsSrc = "${templateDir}/skills";
 in
 {
   options.nix-shared.claude-git = {
@@ -136,8 +136,8 @@ in
     ];
 
     scripts.nix-shared-update-skills.exec = ''
-      SKILLS_SRC="${skillsSrc}" \
-      SKILLS_DEST="$DEVENV_ROOT/.claude/skills/nix-shared" \
+      PLUGIN_SRC="${pluginSrc}" \
+      PLUGIN_DEST="$DEVENV_ROOT/.claude/skills/nix-shared" \
       ${pkgs.python3}/bin/python3 ${../..}/scripts/update_skills.py
     '';
 
@@ -147,17 +147,13 @@ in
       mkdir -p "$DEVENV_STATE/nix-shared/just"
       cp -f "${justfileSrc}" "${justfileDest}"
 
-      # Copy skills to project (if project has .claude dir)
-      _skills_src="${skillsSrc}"
-      _skills_dest="$DEVENV_ROOT/.claude/skills/nix-shared"
+      # Copy plugin to project (if project has .claude dir)
+      _plugin_src="${pluginSrc}"
+      _plugin_dest="$DEVENV_ROOT/.claude/skills/nix-shared"
 
-      if [ -d "$_skills_src" ] && [ -d "$DEVENV_ROOT/.claude" ]; then
-        for skill_file in "$_skills_src"/*/SKILL.md; do
-          [ -f "$skill_file" ] || continue
-          skill=$(basename "$(dirname "$skill_file")")
-          mkdir -p "$_skills_dest/$skill"
-          cp -n "$skill_file" "$_skills_dest/$skill/"
-        done
+      if [ -d "$_plugin_src" ] && [ -d "$DEVENV_ROOT/.claude" ]; then
+        mkdir -p "$_plugin_dest"
+        cp -rn "$_plugin_src/." "$_plugin_dest/"
       fi
 
       # Alias for ccommit

@@ -1,0 +1,6 @@
+{
+  "name": "nix-shared",
+  "description": "Git workflow skills from nix-shared devenv module",
+  "version": "1.0.0",
+  "skills": "./skills/"
+}
