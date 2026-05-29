@@ -1,0 +1,14 @@
+{
+  "name": "nix-shared",
+  "owner": {
+    "name": "Kevin Altman"
+  },
+  "description": "Claude Code plugins from nix-shared devenv modules",
+  "plugins": [
+    {
+      "name": "claude-git",
+      "source": "./plugins/claude-git",
+      "description": "Git workflow skills: commit message generation, PR creation"
+    }
+  ]
+}

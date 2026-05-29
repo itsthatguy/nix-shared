@@ -48,7 +48,7 @@ let
     trap "rm -f $tmpfile" EXIT
 
     ${pkgs.gum}/bin/gum spin --spinner dot --title "Generating commit message..." -- \
-      bash -c 'claude -p "/commit $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
+      bash -c 'claude -p "/claude-git:commit $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
     git commit -e -m "$(cat "$tmpfile")"
   '';
 
@@ -81,7 +81,7 @@ let
     trap "rm -f $tmpfile" EXIT
 
     ${pkgs.gum}/bin/gum spin --spinner dot --title "Generating PR description..." -- \
-      bash -c 'claude -p "/pr $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
+      bash -c 'claude -p "/claude-git:pr $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
     ${create-pr-from-file}/bin/create-pr-from-file "$tmpfile"
   '';
 
@@ -98,7 +98,7 @@ let
     trap "rm -f $tmpfile" EXIT
 
     ${pkgs.gum}/bin/gum spin --spinner dot --title "Generating simple PR description..." -- \
-      bash -c 'claude -p "/simple-pr $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
+      bash -c 'claude -p "/claude-git:simple-pr $1" --system-prompt "$2" > "$3"' _ "$*" "${rawOutput}" "$tmpfile"
     ${create-pr-from-file}/bin/create-pr-from-file "$tmpfile"
   '';
 
@@ -115,10 +115,13 @@ let
     esac
   '';
   # Paths for template copying
-  templateDir = "${../..}/templates";
-  pluginSrc = "${templateDir}/claude/skills/nix-shared";
-  justfileSrc = "${templateDir}/just/claude-git.just";
+  justfileSrc = "${../..}/templates/just/claude-git.just";
   justfileDest = "$DEVENV_STATE/nix-shared/just/claude-git.just";
+
+  # Plugin installation
+  stateDir = ".devenv/state/nix-shared";
+  marketplace = "nix-shared";
+  pluginId = "claude-git@${marketplace}";
 in
 {
   options.nix-shared.claude-git = {
@@ -135,26 +138,26 @@ in
       cpr-simple
     ];
 
-    scripts.nix-shared-update-skills.exec = ''
-      PLUGIN_SRC="${pluginSrc}" \
-      PLUGIN_DEST="$DEVENV_ROOT/.claude/skills/nix-shared" \
-      ${pkgs.python3}/bin/python3 ${../..}/scripts/update_skills.py
-    '';
+    nix-shared.plugins.setupScripts = [
+      ''
+        echo "Ensuring claude-git Claude Code plugin..."
+        repo="itsthatguy/nix-shared"
+
+        claude plugin marketplace add "$repo" --scope project 2>/dev/null || true
+        claude plugin marketplace update "${marketplace}" 2>/dev/null || true
+        claude plugin install "${pluginId}" --scope project 2>/dev/null || true
+
+        mkdir -p "${stateDir}/plugins" "${stateDir}/marketplaces"
+        touch "${stateDir}/plugins/${pluginId}"
+        touch "${stateDir}/marketplaces/${marketplace}"
+      ''
+    ];
 
     enterShell = ''
       # Copy justfile to devenv state
       # Import in your justfile with: import? ".devenv/state/nix-shared/just/claude-git.just"
       mkdir -p "$DEVENV_STATE/nix-shared/just"
       cp -f "${justfileSrc}" "${justfileDest}"
-
-      # Copy plugin to project (if project has .claude dir)
-      _plugin_src="${pluginSrc}"
-      _plugin_dest="$DEVENV_ROOT/.claude/skills/nix-shared"
-
-      if [ -d "$_plugin_src" ] && [ -d "$DEVENV_ROOT/.claude" ]; then
-        mkdir -p "$_plugin_dest"
-        cp -rn "$_plugin_src/." "$_plugin_dest/"
-      fi
 
       # Alias for ccommit
       alias ccm=ccommit

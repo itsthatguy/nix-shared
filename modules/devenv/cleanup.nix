@@ -17,11 +17,13 @@ let
   # Map marker filenames to their module enable state
   plugins = {
     "chrome-devtools-mcp@claude-plugins-official" = config.nix-shared.chrome-devtools.enable or false;
+    "claude-git@nix-shared" = config.nix-shared.claude-git.enable or false;
     "grepika@agentika-marketplace" = config.nix-shared.grepika.enable or false;
   };
 
   marketplaces = {
     "agentika-marketplace" = config.nix-shared.grepika.enable or false;
+    "nix-shared" = config.nix-shared.claude-git.enable or false;
   };
 in
 {
