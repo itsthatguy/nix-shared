@@ -138,26 +138,33 @@ in
       nix-shared-pr-simple
     ];
 
+    nix-shared.plugins.markers = [ "${stateDir}/plugins/${pluginId}" ];
+
     nix-shared.plugins.setupScripts = [
       ''
-        echo "Ensuring claude-git Claude Code plugin..."
-        repo="itsthatguy/nix-shared"
+        # claude-git: skip if already installed
+        if [ ! -f "${stateDir}/plugins/${pluginId}" ]; then
+          echo "Installing claude-git Claude Code plugin..."
+          repo="itsthatguy/nix-shared"
 
-        claude plugin marketplace add "$repo" --scope project 2>/dev/null || true
-        claude plugin marketplace update "${marketplace}" 2>/dev/null || true
-        claude plugin install "${pluginId}" --scope project 2>/dev/null || true
+          claude plugin marketplace add "$repo" --scope project 2>/dev/null || true
+          claude plugin marketplace update "${marketplace}" 2>/dev/null || true
+          claude plugin install "${pluginId}" --scope project 2>/dev/null || true
 
-        mkdir -p "${stateDir}/plugins" "${stateDir}/marketplaces"
-        touch "${stateDir}/plugins/${pluginId}"
-        touch "${stateDir}/marketplaces/${marketplace}"
+          mkdir -p "${stateDir}/plugins" "${stateDir}/marketplaces"
+          touch "${stateDir}/plugins/${pluginId}"
+          touch "${stateDir}/marketplaces/${marketplace}"
+        fi
       ''
     ];
 
     enterShell = ''
-      # Copy justfile to devenv state
+      # Copy justfile to devenv state (only if changed)
       # Import in your justfile with: import? ".devenv/state/nix-shared/just/claude-git.just"
-      mkdir -p "$DEVENV_STATE/nix-shared/just"
-      cp -f "${justfileSrc}" "${justfileDest}"
+      if [ ! -f "${justfileDest}" ] || ! cmp -s "${justfileSrc}" "${justfileDest}"; then
+        mkdir -p "$DEVENV_STATE/nix-shared/just"
+        cp -f "${justfileSrc}" "${justfileDest}"
+      fi
 
       # Alias for nix-shared-commit
       alias ccm=nix-shared-commit
