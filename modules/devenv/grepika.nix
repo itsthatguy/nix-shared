@@ -34,18 +34,23 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    nix-shared.plugins.markers = [ "${stateDir}/plugins/${pluginId}" ];
+
     nix-shared.plugins.setupScripts = [
       ''
-        echo "Ensuring grepika Claude Code plugin..."
-        repo="agentika-labs/agentika-plugin-marketplace"
+        # grepika: skip if already installed
+        if [ ! -f "${stateDir}/plugins/${pluginId}" ]; then
+          echo "Installing grepika Claude Code plugin..."
+          repo="agentika-labs/agentika-plugin-marketplace"
 
-        claude plugin marketplace add "$repo" --scope project 2>/dev/null || true
-        claude plugin marketplace update "${marketplace}" 2>/dev/null || true
-        claude plugin install "${pluginId}" --scope project 2>/dev/null || true
+          claude plugin marketplace add "$repo" --scope project 2>/dev/null || true
+          claude plugin marketplace update "${marketplace}" 2>/dev/null || true
+          claude plugin install "${pluginId}" --scope project 2>/dev/null || true
 
-        mkdir -p "${stateDir}/plugins" "${stateDir}/marketplaces"
-        touch "${stateDir}/plugins/${pluginId}"
-        touch "${stateDir}/marketplaces/${marketplace}"
+          mkdir -p "${stateDir}/plugins" "${stateDir}/marketplaces"
+          touch "${stateDir}/plugins/${pluginId}"
+          touch "${stateDir}/marketplaces/${marketplace}"
+        fi
       ''
     ];
   };

@@ -33,12 +33,17 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    nix-shared.plugins.markers = [ "${stateDir}/plugins/${pluginId}" ];
+
     nix-shared.plugins.setupScripts = [
       ''
-        echo "Ensuring chrome-devtools Claude Code plugin..."
-        claude plugin install ${pluginId} --scope project 2>/dev/null || true
-        mkdir -p "${stateDir}/plugins"
-        touch "${stateDir}/plugins/${pluginId}"
+        # chrome-devtools: skip if already installed
+        if [ ! -f "${stateDir}/plugins/${pluginId}" ]; then
+          echo "Installing chrome-devtools Claude Code plugin..."
+          claude plugin install ${pluginId} --scope project 2>/dev/null || true
+          mkdir -p "${stateDir}/plugins"
+          touch "${stateDir}/plugins/${pluginId}"
+        fi
       ''
     ];
   };
