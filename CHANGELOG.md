@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.4 (2026-06-07)
+
+### Other
+- perf(devenv): add status checks to skip setup/cleanup when complete
+
+
 ## v2.1.3 (2026-05-29)
 
 ### Refactoring
